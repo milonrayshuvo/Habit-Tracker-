@@ -47,7 +47,7 @@ function subDash(c){
     const t=+S.stg[k]||0,tot=T[k]||0,td=TD[k]||0;
     let tdTxt='';
     if(todayOk&&(td||t))tdTxt='<span>Today '+dur(td)+(t&&!fri(ti)?' · '+pct(td/t):fri(ti)&&td?' · free day':'')+'</span>';
-    if(t>0)return row(esc(k)+'<em class="tg">'+dur(t)+'/day</em>',days?tot/(t*days):0,'<span>⏱ '+dur(tot)+'</span>'+tdTxt);
+    if(t>0)return row(esc(k)+'<em class="tg">'+dur(t)+'/day</em>',days?tot/(t*days):0,'<span>⏱ '+dur(tot)+'</span>'+tdTxt+(t*days>tot?'<span>🎯 Left '+dur(t*days-tot)+'</span>':'<span class="ok">✓ Target reached</span>'));
     return row(esc(k),0,'<span>No daily target (set in Settings)</span>'+tdTxt).replace('<b>0%</b>','<b>'+dur(tot)+'</b>')
   }).join('');
   const html='<h3>Time by subject</h3><div class="card">'+rows+'</div><p class="foot" style="text-align:left">% = time ÷ (daily target × days so far). Fridays are bonus when Friday mode is on.</p>';
