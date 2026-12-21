@@ -92,7 +92,22 @@ function stRender(){
 
 const _rd=renderDash;renderDash=function(c){_rd(c);try{subDash(c)}catch(e){}};
 const _r=render;render=function(){_r();inject()};
-const _rs=renderSettings;renderSettings=function(){_rs();try{stRender()}catch(e){}};
+/* Settings: one-tap New month reset */
+function nmInject(){
+  if($('nmo'))return;
+  const e=$('exp');if(!e)return;
+  const b=document.createElement('button');b.id='nmo';b.textContent='🔄 New month';
+  e.parentNode.insertBefore(b,e);
+  b.onclick=()=>{
+    if(!confirm('নতুন মাস শুরু করবেন?\n\n১) আগে পুরনো ডেটার ব্যাকআপ ফোনে ডাউনলোড হবে\n২) তারপর সব এন্ট্রি (✓/✕, মিনিট, নোট, সাবজেক্ট, ব্যাংক) মুছে যাবে\n৩) আজ থেকে নতুন শুরু হবে\n\nGoals আর টার্গেট থাকবে। পরে Undo করা যাবে।'))return;
+    const snap=JSON.stringify(S),t=new Date(),p=n=>String(n).padStart(2,'0'),ds=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([snap],{type:'application/json'}));a.download='habit_backup_'+ds+'.json';a.click()}catch(x){}
+    try{localStorage.setItem(KEY+'_prev',snap)}catch(x){}
+    S.log={};S.notes={};S.cat={};S.rec={};S.ex={};S.pay={};S.mins={};S.dsub={};S.b3={};
+    S.start=ds;cur=1;save();render();renderSettings();chk()
+  }
+}
+const _rs=renderSettings;renderSettings=function(){_rs();try{stRender()}catch(e){}try{nmInject()}catch(e){}};
 const _rx=rx;rx=function(o,i){const r=_rx(o,i);if(o===S.mins&&S.dsub)S.dsub=_rx(S.dsub,i);return r};
 render();
 })();
