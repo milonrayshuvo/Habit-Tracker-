@@ -42,15 +42,16 @@ function subDash(c){
   const ks=Object.keys(T);Object.keys(S.stg).forEach(k=>{if(S.stg[k]>0&&ks.indexOf(k)<0)ks.push(k)});
   if(!ks.length)return;
   ks.sort((a,b)=>(T[b]||0)-(T[a]||0));
-  const days=nf(1,el),todayOk=ti>=1&&ti<=D;
+  const days=nf(1,el),todayOk=ti>=1&&ti<=D;let totL=0;
   const rows=ks.map(k=>{
     const t=+S.stg[k]||0,tot=T[k]||0,td=TD[k]||0;
     let tdTxt='';
     if(todayOk&&(td||t))tdTxt='<span>Today '+dur(td)+(t&&!fri(ti)?' · '+pct(td/t):fri(ti)&&td?' · free day':'')+'</span>';
+    if(t>0&&t*days>tot)totL+=t*days-tot;
     if(t>0)return row(esc(k)+'<em class="tg">'+dur(t)+'/day</em>',days?tot/(t*days):0,'<span>⏱ '+dur(tot)+'</span>'+tdTxt+(t*days>tot?'<span>🎯 Left '+dur(t*days-tot)+'</span>':'<span class="ok">✓ Target reached</span>'));
     return row(esc(k),0,'<span>No daily target (set in Settings)</span>'+tdTxt).replace('<b>0%</b>','<b>'+dur(tot)+'</b>')
   }).join('');
-  const html='<h3>Time by subject</h3><div class="card">'+rows+'</div><p class="foot" style="text-align:left">% = time ÷ (daily target × days so far). Fridays are bonus when Friday mode is on.</p>';
+  const html='<h3>Time by subject</h3><div class="card">'+rows+(Object.keys(S.stg).some(k=>S.stg[k]>0)?'<div class="gr"><div class="gt"><span>🎯 Total left · all subjects</span><b'+(totL>0?'':' class="ok"')+'>'+(totL>0?dur(totL):'✓ Done')+'</b></div></div>':'')+'</div><p class="foot" style="text-align:left">% = time ÷ (daily target × days so far). Fridays are bonus when Friday mode is on.</p>';
   const h=[...$('dash').querySelectorAll('h3')].find(x=>/^Goal performance/.test(x.textContent));
   if(h)h.insertAdjacentHTML('beforebegin',html)
 }
